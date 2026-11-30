@@ -1,5 +1,6 @@
 package com.example.smartbank
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -18,7 +19,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 
 /**
  * Smart Bank dashboard screen (UI only, with sample data).
- * The Loan Calculator button is wired in a separate task (Issue: Implement Loan Calculator).
+ * The "Calculate Now" button opens the Loan Calculator screen.
  */
 class DashboardActivity : AppCompatActivity() {
 
@@ -112,7 +113,7 @@ class DashboardActivity : AppCompatActivity() {
             R.id.cardLoan, R.drawable.ic_money,
             "Loan Calculator", "Calculate your loan easily",
             "Calculate Now  →", "From", "24%", "Interest Rate"
-        ) { soon("Loan Calculator") }
+        ) { startActivity(Intent(this, LoanCalculatorActivity::class.java)) }
 
         bindAction(
             R.id.cardInstallments, R.drawable.ic_calendar,
