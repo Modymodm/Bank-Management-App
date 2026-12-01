@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_top_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView style="@style/Smart.Label" android:text="Full name" />
+            <EditText
+                android:id="@+id/etName"
+                style="@style/Smart.Input"
+                android:hint="Your full name"
+                android:inputType="textPersonName" />
+
+            <TextView style="@style/Smart.Label" android:text="Email Address" />
+            <EditText
+                android:id="@+id/etEmail"
+                style="@style/Smart.Input"
+                android:hint="name@example.com"
+                android:inputType="textEmailAddress" />
+
+            <TextView style="@style/Smart.Label" android:text="Mobile number" />
+            <EditText
+                android:id="@+id/etPhone"
+                style="@style/Smart.Input"
+                android:hint="01XXXXXXXXX"
+                android:inputType="phone" />
+
+            <TextView style="@style/Smart.Label" android:text="Password (min 6 characters)" />
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/Smart.Input"
+                android:hint="Password"
+                android:inputType="textPassword" />
+
+            <TextView style="@style/Smart.Label" android:text="Confirm password" />
+            <EditText
+                android:id="@+id/etConfirm"
+                style="@style/Smart.Input"
+                android:hint="Repeat password"
+                android:inputType="textPassword" />
+
+            <TextView
+                android:id="@+id/btnCreate"
+                style="@style/Smart.Button"
+                android:layout_marginTop="24dp"
+                android:text="Create Account" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
