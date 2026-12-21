@@ -22,6 +22,7 @@
         <activity android:name=".ui.auth.SignUpActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.dashboard.DashboardActivity" android:exported="false" />
         <activity android:name=".ui.balance.BalanceActivity" android:exported="false" />
+        <activity android:name=".ui.balance.StatementActivity" android:exported="false" />
         <activity android:name=".ui.transactions.TransactionsActivity" android:exported="false" />
         <activity android:name=".ui.transactions.SendMoneyActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.transactions.ReceiveMoneyActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

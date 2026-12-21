@@ -15,7 +15,6 @@ import com.example.smartbank.data.BankDb
 import com.example.smartbank.data.Session
 import com.example.smartbank.ui.transactions.ReceiveMoneyActivity
 import com.example.smartbank.ui.transactions.SendMoneyActivity
-import com.example.smartbank.ui.transactions.TransactionsActivity
 import com.example.smartbank.util.Money
 import com.example.smartbank.util.toast
 
@@ -41,7 +40,7 @@ class BalanceFragment : Fragment(R.layout.fragment_balance) {
         val grid = view.findViewById<GridLayout>(R.id.gridActions)
         addAction(grid, "Send Money", android.R.drawable.ic_menu_send) { open(SendMoneyActivity::class.java) }
         addAction(grid, "Receive Money", android.R.drawable.stat_sys_download) { open(ReceiveMoneyActivity::class.java) }
-        addAction(grid, "History", android.R.drawable.ic_menu_recent_history) { open(TransactionsActivity::class.java) }
+        addAction(grid, "Statement", android.R.drawable.ic_menu_recent_history) { open(StatementActivity::class.java) }
         addAction(grid, "Pay Bills", android.R.drawable.ic_menu_agenda) { requireContext().toast("Pay Bills – coming soon") }
     }
 
