@@ -21,44 +21,44 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <TextView style="@style/Smart.Label" android:text="Full name" />
+            <TextView style="@style/SmartLabel" android:text="Full name" />
             <EditText
                 android:id="@+id/etName"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="Your full name"
                 android:inputType="textPersonName" />
 
-            <TextView style="@style/Smart.Label" android:text="Email Address" />
+            <TextView style="@style/SmartLabel" android:text="Email Address" />
             <EditText
                 android:id="@+id/etEmail"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="name@example.com"
                 android:inputType="textEmailAddress" />
 
-            <TextView style="@style/Smart.Label" android:text="Mobile number" />
+            <TextView style="@style/SmartLabel" android:text="Mobile number" />
             <EditText
                 android:id="@+id/etPhone"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="01XXXXXXXXX"
                 android:inputType="phone" />
 
-            <TextView style="@style/Smart.Label" android:text="Password (min 6 characters)" />
+            <TextView style="@style/SmartLabel" android:text="Password (min 6 characters)" />
             <EditText
                 android:id="@+id/etPassword"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="Password"
                 android:inputType="textPassword" />
 
-            <TextView style="@style/Smart.Label" android:text="Confirm password" />
+            <TextView style="@style/SmartLabel" android:text="Confirm password" />
             <EditText
                 android:id="@+id/etConfirm"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="Repeat password"
                 android:inputType="textPassword" />
 
             <TextView
                 android:id="@+id/btnCreate"
-                style="@style/Smart.Button"
+                style="@style/SmartButton"
                 android:layout_marginTop="24dp"
                 android:text="Create Account" />
         </LinearLayout>
