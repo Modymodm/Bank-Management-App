@@ -57,9 +57,48 @@ class BankDb private constructor(context: Context) :
             put("phone", mobile)
             put("salt", salt)
             put("hash", PasswordHasher.hash(password, salt))
-            put("balance", 0L)
+            put("balance", 10_000_000L)
         }
-        return if (writableDatabase.insert("users", null, values) == -1L) "Could not create the account" else null
+        val inserted = writableDatabase.insert("users", null, values)
+        if (inserted == -1L) return "Could not create the account"
+        insertTx(writableDatabase, mail, TxType.DEPOSIT, 10_000_000L, "SmartBank Demo", "Welcome demo balance", System.currentTimeMillis())
+        return null
+    }
+
+    /** Mirrors a Firebase-authenticated identity into this device's local demo database. */
+    fun syncFirebaseUser(name: String, email: String, phone: String, password: String): String? {
+        val mail = normalize(email)
+        val mobile = phone.trim()
+        if (mail.isBlank() || mobile.isBlank() || password.isBlank()) return "Missing account details"
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val phoneOwner = db.rawQuery("SELECT email FROM users WHERE phone = ?", arrayOf(mobile)).use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+            if (phoneOwner != null && phoneOwner != mail) return "This phone number is already linked to another local account"
+
+            val salt = PasswordHasher.newSalt()
+            val values = ContentValues().apply {
+                put("name", name.trim().ifBlank { "Smart Bank Customer" })
+                put("phone", mobile)
+                put("salt", salt)
+                put("hash", PasswordHasher.hash(password, salt))
+            }
+            val existing = db.rawQuery("SELECT 1 FROM users WHERE email = ?", arrayOf(mail)).use { it.moveToFirst() }
+            if (existing) {
+                db.update("users", values, "email = ?", arrayOf(mail))
+            } else {
+                values.put("email", mail)
+                values.put("balance", 10_000_000L)
+                if (db.insert("users", null, values) == -1L) return "Could not create the local account"
+                insertTx(db, mail, TxType.DEPOSIT, 10_000_000L, "SmartBank Demo", "Welcome demo balance", System.currentTimeMillis())
+            }
+            db.setTransactionSuccessful()
+            return null
+        } finally {
+            db.endTransaction()
+        }
     }
 
     /** Returns the user if the email and password match, otherwise null. */
@@ -85,6 +124,32 @@ class BankDb private constructor(context: Context) :
     }
 
     fun balance(email: String): Long = balanceOf(readableDatabase, normalize(email))
+
+    /** Replaces the local display cache with the authenticated server ledger snapshot. */
+    fun replaceRemoteData(email: String, balance: Long, transactions: List<Tx>) {
+        val mail = normalize(email)
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("UPDATE users SET balance = ? WHERE email = ?", arrayOf<Any>(balance, mail))
+            db.delete("tx", "email = ?", arrayOf(mail))
+            transactions.forEach { item ->
+                val values = ContentValues().apply {
+                    put("id", item.id)
+                    put("email", mail)
+                    put("type", item.type.name)
+                    put("amount", item.amount)
+                    put("counterparty", item.counterparty)
+                    put("note", item.note)
+                    put("time", item.time)
+                }
+                db.insertWithOnConflict("tx", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
 
     // ------------------------------------------------------------ money
 
