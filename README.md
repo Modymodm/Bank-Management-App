@@ -28,11 +28,15 @@ The following table summarizes the application modules and their primary compone
 
 ## Screenshots
 
-### Sign-in screen
+The following screens show the SmartBank Android interface across authentication, dashboard overview, balance controls, transfers, and financial calculators:
 
-<p align="center">
-  <img src="docs/screenshots/login-screen.png" alt="SmartBank Android application login screen displaying email and password inputs, sign-in button, and account registration link" width="320" />
-</p>
+| Sign-in | Firebase Auth (OTP) | Dashboard |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/login-screen.png" alt="SmartBank sign-in screen with email, password, remember me checkbox, and sign-up link" width="240" /> | <img src="docs/screenshots/firebase-auth-screen.png" alt="SmartBank Firebase authentication screen with email, phone OTP verification, and password inputs" width="240" /> | <img src="docs/screenshots/dashboard-screen.png" alt="SmartBank dashboard displaying total balance, quick transfer actions, certificates, active loans, and CBE interest rates" width="240" /> |
+
+| Balance & Quick Actions | Send Money | Loan Calculator |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/balance-screen.png" alt="SmartBank balance screen showing account balance with show/hide toggle and quick actions grid" width="240" /> | <img src="docs/screenshots/send-money-screen.png" alt="SmartBank send money screen with available balance, recipient email or mobile field, amount, and note input" width="240" /> | <img src="docs/screenshots/loan-calculator-screen.png" alt="SmartBank loan calculator screen with loan amount, annual interest rate, and duration fields" width="240" /> |
 
 ---
 
