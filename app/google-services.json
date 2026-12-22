@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "770507571852",
+    "project_id": "banksigninapp",
+    "storage_bucket": "banksigninapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:770507571852:android:a4aab85fefb875920671a9",
+        "android_client_info": {
+          "package_name": "com.example.banksignin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0fbDjawmsXQLj00kxIl6p2s556ulc41E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
