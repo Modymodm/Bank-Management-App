@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SmartBank">
+
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.auth.SignUpActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.dashboard.DashboardActivity" android:exported="false" />
+        <activity android:name=".ui.balance.BalanceActivity" android:exported="false" />
+        <activity android:name=".ui.transactions.TransactionsActivity" android:exported="false" />
+        <activity android:name=".ui.transactions.SendMoneyActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.transactions.ReceiveMoneyActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.loan.LoanCalculatorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.certificates.CertificatesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+    </application>
+
+</manifest>
