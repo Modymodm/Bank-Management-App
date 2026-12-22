@@ -1,5 +1,9 @@
 package com.example.smartbank.ui.dashboard
 
+import com.example.smartbank.ui.auth.FirebaseAuthActivity
+import com.example.smartbank.ui.cards.DemoCardsActivity
+import com.example.smartbank.ui.assistant.BankAssistantActivity
+
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -17,7 +21,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import com.example.smartbank.R
 import com.example.smartbank.data.BankDb
 import com.example.smartbank.data.Session
-import com.example.smartbank.ui.auth.LoginActivity
+import com.google.firebase.auth.FirebaseAuth
 import com.example.smartbank.ui.balance.BalanceActivity
 import com.example.smartbank.ui.certificates.CertificatesActivity
 import com.example.smartbank.ui.loan.LoanCalculatorActivity
@@ -26,9 +30,8 @@ import com.example.smartbank.ui.transactions.SendMoneyActivity
 import com.example.smartbank.ui.transactions.TransactionsActivity
 import com.example.smartbank.ui.transactions.TxBinder
 import com.example.smartbank.util.Money
-import com.example.smartbank.util.toast
 
-/** Smart Bank dashboard: live balance, recent transactions, chart, and navigation to every feature. */
+/** SmartBank demo dashboard: local demo balance, recent transactions, chart, and feature navigation. */
 class DashboardActivity : AppCompatActivity() {
 
     private lateinit var drawer: DrawerLayout
@@ -61,7 +64,11 @@ class DashboardActivity : AppCompatActivity() {
     /** Reloads the data so a transfer made on another screen shows up immediately. */
     override fun onResume() {
         super.onResume()
-        if (::db.isInitialized) refresh()
+        if (::db.isInitialized) {
+            // One-time welcome credit for a fresh local demo profile (100,000 EGP).
+            if (db.balance(email) == 0L && db.transactionCount(email) == 0) db.deposit(email, 10_000_000L)
+            refresh()
+        }
     }
 
     // ---------------------------------------------------------------- live data
@@ -73,14 +80,16 @@ class DashboardActivity : AppCompatActivity() {
             goToLogin()
             return
         }
-        findViewById<TextView>(R.id.tvWelcome).text = "Welcome, ${user.name} 👋"
+        findViewById<TextView>(R.id.tvWelcome).text = "DEMO • Welcome, ${user.name} 👋"
         findViewById<TextView>(R.id.tvUserName).text = user.name
 
-        bindStat(R.id.statBalance, R.drawable.ic_wallet, "Total Balance", Money.format(db.balance(email)))
+        bindStat(R.id.statBalance, R.drawable.ic_wallet, "Demo Balance", Money.format(db.balance(email)))
         bindStat(R.id.statCertificates, R.drawable.ic_certificate, "Certificates", Money.format(0))
         bindStat(R.id.statLoans, R.drawable.ic_group, "Active Loans", Money.format(0))
         bindStat(R.id.statTransactions, R.drawable.ic_swap, "Total Transactions", db.transactionCount(email).toString())
         findViewById<View>(R.id.statBalance).setOnClickListener { open(BalanceActivity::class.java) }
+        findViewById<View>(R.id.statCertificates).setOnClickListener { open(CertificatesActivity::class.java) }
+        findViewById<View>(R.id.statLoans).setOnClickListener { open(LoanCalculatorActivity::class.java) }
         findViewById<View>(R.id.statTransactions).setOnClickListener { open(TransactionsActivity::class.java) }
 
         val history = db.balanceHistory(email, 6)
@@ -132,10 +141,9 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun bindTopBar() {
         findViewById<View>(R.id.btnMenu).setOnClickListener { drawer.openDrawer(GravityCompat.START) }
-        findViewById<View>(R.id.btnNotifications).setOnClickListener { soon("Notifications") }
-        findViewById<View>(R.id.btnExplore).setOnClickListener { open(BalanceActivity::class.java) }
+        findViewById<View>(R.id.btnNotifications).setOnClickListener { openTools(DemoToolsActivity.MODE_NOTIFICATIONS) }
         findViewById<View>(R.id.btnViewAll).setOnClickListener { open(TransactionsActivity::class.java) }
-        findViewById<View>(R.id.btnUpdateRates).setOnClickListener { soon("Updating CBE rates") }
+        findViewById<View>(R.id.btnUpdateRates).setOnClickListener { openTools(DemoToolsActivity.MODE_RATES) }
     }
 
     private fun bindQuickButtons() {
@@ -156,6 +164,10 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun bindActionCards() {
+        // The promo CTA was present in activity_dashboard.xml but had no click listener.
+        findViewById<View>(R.id.btnAIAssistant).setOnClickListener {
+            open(BankAssistantActivity::class.java)
+        }
         bindAction(
             R.id.cardSavings, R.drawable.ic_certificate,
             "Savings Certificates", "Get attractive returns with\nflexible options",
@@ -172,7 +184,7 @@ class DashboardActivity : AppCompatActivity() {
             R.id.cardInstallments, R.drawable.ic_calendar,
             "Installment Plans", "Buy now, pay later",
             "Simulate Plan  →", "From", "6 to 36", "Months"
-        ) { soon("Installment Plans") }
+        ) { openTools(DemoToolsActivity.MODE_INSTALLMENTS) }
     }
 
     private fun bindAction(
@@ -200,12 +212,15 @@ class DashboardActivity : AppCompatActivity() {
         bindNav(R.id.navAccounts, R.drawable.ic_wallet, "Accounts") { open(BalanceActivity::class.java) }
         bindNav(R.id.navSavings, R.drawable.ic_certificate, "Savings Certificates") { open(CertificatesActivity::class.java) }
         bindNav(R.id.navLoans, R.drawable.ic_money, "Loans") { open(LoanCalculatorActivity::class.java) }
-        bindNav(R.id.navInstallments, R.drawable.ic_calendar, "Installment Plans")
+        bindNav(R.id.navInstallments, R.drawable.ic_calendar, "Installment Plans") { openTools(DemoToolsActivity.MODE_INSTALLMENTS) }
         bindNav(R.id.navTransactions, R.drawable.ic_swap, "Transactions") { open(TransactionsActivity::class.java) }
-        bindNav(R.id.navRates, R.drawable.ic_percent, "CBE Interest Rates")
-        bindNav(R.id.navSettings, R.drawable.ic_settings, "Settings")
+        bindNav(R.id.navRates, R.drawable.ic_percent, "Demo Interest Rates") { openTools(DemoToolsActivity.MODE_RATES) }
+        bindNav(R.id.navSettings, R.drawable.ic_settings, "Settings") { openTools(DemoToolsActivity.MODE_SETTINGS) }
+        bindNav(R.id.navCards, R.drawable.ic_wallet, "My Cards") { open(DemoCardsActivity::class.java) }
+        addAssistantNavigation()
         bindNav(R.id.navLogout, R.drawable.ic_logout, "Logout", danger = true) {
             Session.clear(this)
+            FirebaseAuth.getInstance().signOut()
             goToLogin()
         }
         // The admin panel is a Phase 2 feature, so it stays hidden for now.
@@ -236,18 +251,38 @@ class DashboardActivity : AppCompatActivity() {
 
         item.setOnClickListener {
             drawer.closeDrawer(GravityCompat.START)
-            if (!selected) (onClick ?: { soon(label) }).invoke()
+            if (!selected) onClick?.invoke()
         }
     }
 
     // ---------------------------------------------------------------- helpers
 
+    private fun addAssistantNavigation() {
+        val container = findViewById<android.widget.LinearLayout>(R.id.sidebar)
+        val item = layoutInflater.inflate(R.layout.item_nav, container, false)
+        item.findViewById<ImageView>(R.id.navIcon).apply {
+            setImageResource(R.drawable.ic_bank)
+            imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this@DashboardActivity, R.color.text_secondary))
+        }
+        item.findViewById<TextView>(R.id.navLabel).apply {
+            text = "AI Assistant"
+            setTextColor(ContextCompat.getColor(this@DashboardActivity, R.color.text_secondary))
+        }
+        item.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            open(BankAssistantActivity::class.java)
+        }
+        val logout = findViewById<View>(R.id.navLogout)
+        container.addView(item, (container.indexOfChild(logout) - 1).coerceAtLeast(0))
+    }
+
     private fun open(screen: Class<*>) = startActivity(Intent(this, screen))
 
-    private fun soon(feature: String) = toast("$feature – coming soon")
+    private fun openTools(mode: String) = startActivity(Intent(this, DemoToolsActivity::class.java).putExtra(DemoToolsActivity.EXTRA_MODE, mode))
+
 
     private fun goToLogin() {
-        startActivity(Intent(this, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        startActivity(Intent(this, FirebaseAuthActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
     }
 }
