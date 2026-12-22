@@ -13,7 +13,6 @@ import com.example.smartbank.R
 import com.example.smartbank.data.BankDb
 import com.example.smartbank.data.Session
 import com.example.smartbank.data.TransferResult
-import com.example.smartbank.data.User
 import com.example.smartbank.util.Money
 import com.example.smartbank.util.Validator
 import com.example.smartbank.util.applySystemBarsPadding
@@ -25,98 +24,72 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Send money to another Smart Bank user by email or mobile number (InstaPay-style flow). */
+/** Device-local demo transfer. It never calls a payment provider or banking backend. */
 class SendMoneyActivity : AppCompatActivity() {
-
     private val db by lazy { BankDb.get(this) }
     private var email = ""
-
     private lateinit var etRecipient: EditText
     private lateinit var etAmount: EditText
     private lateinit var etNote: EditText
+    private lateinit var sendButton: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val current = Session.current(this)
-        if (current == null) {
-            finish()
-            return
-        }
-        email = current
-
+        email = Session.current(this) ?: run { finish(); return }
         enableEdgeToEdge()
         setContentView(R.layout.activity_send_money)
         findViewById<View>(R.id.screenRoot).applySystemBarsPadding()
-        setupTopBar("Send Money")
-
+        setupTopBar("Demo Send Money")
+        findViewById<TextView>(R.id.tvAvailable).text = "Available demo balance: ${Money.format(db.balance(email))}"
         etRecipient = findViewById(R.id.etRecipient)
         etAmount = findViewById(R.id.etAmount)
         etNote = findViewById(R.id.etNote)
-        findViewById<View>(R.id.btnConfirmSend).setOnClickListener { onSendClicked() }
+        sendButton = findViewById(R.id.btnConfirmSend)
+        sendButton.setOnClickListener { onSendClicked() }
     }
 
     override fun onResume() {
         super.onResume()
-        if (email.isNotEmpty()) {
-            findViewById<TextView>(R.id.tvAvailable).text = Money.format(db.balance(email))
-        }
+        if (::sendButton.isInitialized) findViewById<TextView>(R.id.tvAvailable).text = "Available demo balance: ${Money.format(db.balance(email))}"
     }
 
     private fun onSendClicked() {
         hideKeyboard()
-        val receiver = db.findUser(etRecipient.clean())
+        val recipient = etRecipient.clean().trim()
         val amount = Money.parse(etAmount.text.toString())
-
         when {
-            etRecipient.clean().isEmpty() -> etRecipient.error = "Enter an email or mobile number"
-            receiver == null -> etRecipient.error = "No account found"
-            receiver.email == email -> etRecipient.error = "You cannot send money to yourself"
+            recipient.isBlank() -> etRecipient.error = "Enter a registered demo email or mobile number on this device"
             amount == null || !Validator.isValidAmount(amount) -> etAmount.error = "Enter a valid amount"
-            !Validator.canAfford(db.balance(email), amount) -> etAmount.error = "Insufficient balance"
-            else -> confirm(receiver, amount)
+            else -> {
+                val receiver = db.findUser(recipient)
+                if (receiver == null) { etRecipient.error = "Demo recipient not found on this device"; return }
+                if (receiver.email == email) { etRecipient.error = "You cannot send money to yourself"; return }
+                confirm(receiver.name, receiver.email, recipient, amount)
+            }
         }
     }
 
-    /** Asks for the account password before any money moves. */
-    private fun confirm(receiver: User, amount: Long) {
-        val input = EditText(this).apply {
-            hint = "Enter your password"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
+    private fun confirm(name: String, recipientEmail: String, recipientIdentifier: String, amount: Long) {
+        val password = EditText(this).apply { hint = "Your app password"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
         val pad = (20 * resources.displayMetrics.density).toInt()
-        val box = FrameLayout(this).apply {
-            setPadding(pad, pad / 2, pad, 0)
-            addView(input)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Confirm transfer")
-            .setMessage("Send ${Money.format(amount)} to ${receiver.name}?")
-            .setView(box)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Send") { _, _ -> execute(receiver, amount, input.text.toString()) }
-            .show()
+        val box = FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(password) }
+        AlertDialog.Builder(this).setTitle("Confirm demo transfer")
+            .setMessage("This is a local simulation only. Send ${Money.format(amount)} to $name ($recipientEmail)?")
+            .setView(box).setNegativeButton("Cancel", null)
+            .setPositiveButton("Simulate transfer") { _, _ ->
+                if (!db.verifyPassword(email, password.text.toString())) { toast("Wrong password") } else {
+                    when (val result = db.transfer(email, recipientIdentifier, amount, etNote.clean())) {
+                        is TransferResult.Failure -> toast(result.message)
+                        is TransferResult.Success -> showReceipt(result.reference, result.time, result.receiverName, amount)
+                    }
+                }
+            }.show()
     }
 
-    private fun execute(receiver: User, amount: Long, password: String) {
-        if (!db.verifyPassword(email, password)) {
-            toast("Wrong password")
-            return
-        }
-        when (val result = db.transfer(email, receiver.email, amount, etNote.clean())) {
-            is TransferResult.Success -> showReceipt(result, amount)
-            is TransferResult.Failure -> toast(result.message)
-        }
-    }
-
-    private fun showReceipt(result: TransferResult.Success, amount: Long) {
-        val date = SimpleDateFormat("MMM d, yyyy · hh:mm a", Locale.US).format(Date(result.time))
-        AlertDialog.Builder(this)
-            .setTitle("Transfer successful")
-            .setMessage(
-                "Amount: ${Money.format(amount)}\nTo: ${result.receiverName}\nDate: $date\nReference: #${result.reference}"
-            )
-            .setCancelable(false)
-            .setPositiveButton("Done") { _, _ -> finish() }
-            .show()
+    private fun showReceipt(reference: Long, time: Long, receiverName: String, amount: Long) {
+        val date = SimpleDateFormat("MMM d, yyyy · hh:mm a", Locale.US).format(Date(time))
+        AlertDialog.Builder(this).setTitle("Demo transfer completed")
+            .setMessage("SIMULATION ONLY\nAmount: ${Money.format(amount)}\nTo: $receiverName\nDate: $date\nReference: DEMO-$reference")
+            .setCancelable(false).setPositiveButton("Done") { _, _ -> finish() }.show()
     }
 }
