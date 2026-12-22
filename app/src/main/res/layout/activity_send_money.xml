@@ -21,7 +21,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <LinearLayout style="@style/Smart.Card">
+            <LinearLayout style="@style/SmartCard">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -37,33 +37,33 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <TextView style="@style/Smart.Label" android:text="Send to" />
+            <TextView style="@style/SmartLabel" android:text="Send to" />
             <EditText
                 android:id="@+id/etRecipient"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="Email or mobile number"
                 android:inputType="textEmailAddress" />
 
-            <TextView style="@style/Smart.Label" android:text="Amount (EGP)" />
+            <TextView style="@style/SmartLabel" android:text="Amount (EGP)" />
             <EditText
                 android:id="@+id/etAmount"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="0.00"
                 android:inputType="numberDecimal" />
 
-            <TextView style="@style/Smart.Label" android:text="Note (optional)" />
+            <TextView style="@style/SmartLabel" android:text="Note (optional)" />
             <EditText
                 android:id="@+id/etNote"
-                style="@style/Smart.Input"
+                style="@style/SmartInput"
                 android:hint="What is this for?"
                 android:inputType="text"
                 android:maxLength="60" />
 
             <TextView
                 android:id="@+id/btnConfirmSend"
-                style="@style/Smart.Button"
+                style="@style/SmartButton"
                 android:layout_marginTop="24dp"
-                android:text="Send Money" />
+                android:text="Send Demo Money" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

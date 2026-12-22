@@ -39,7 +39,7 @@ class ReceiveMoneyActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_receive_money)
         findViewById<View>(R.id.screenRoot).applySystemBarsPadding()
-        setupTopBar("Receive Money")
+        setupTopBar("Demo Receive Money")
 
         findViewById<TextView>(R.id.tvName).text = user.name
         findViewById<TextView>(R.id.tvEmail).text = user.email
@@ -59,10 +59,13 @@ class ReceiveMoneyActivity : AppCompatActivity() {
             val amount = Money.parse(etFunds.text.toString())
             if (amount == null || !Validator.isValidAmount(amount)) {
                 etFunds.error = "Enter a valid amount"
-            } else if (db.deposit(email, amount)) {
-                etFunds.text.clear()
-                toast("Funds added")
-                showBalance()
+            } else {
+                val added = db.deposit(email, amount)
+                if (added) {
+                    etFunds.text.clear()
+                    showBalance()
+                    toast("Demo funds added locally — no real money")
+                } else toast("Could not add demo funds")
             }
         }
     }
@@ -73,7 +76,7 @@ class ReceiveMoneyActivity : AppCompatActivity() {
     }
 
     private fun showBalance() {
-        findViewById<TextView>(R.id.tvBalance).text = "Current balance: ${Money.format(db.balance(email))}"
+        findViewById<TextView>(R.id.tvBalance).text = "Current demo balance: ${Money.format(db.balance(email))}"
     }
 
     private fun copy(label: String, value: String) {

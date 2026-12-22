@@ -1,5 +1,5 @@
 <resources>
-    <style name="Smart.Input" parent="">
+    <style name="SmartInput">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
         <item name="android:background">@drawable/bg_search</item>
@@ -12,7 +12,7 @@
         <item name="android:importantForAutofill">no</item>
     </style>
 
-    <style name="Smart.Label" parent="">
+    <style name="SmartLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">14dp</item>
@@ -21,7 +21,7 @@
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="Smart.Button" parent="">
+    <style name="SmartButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
         <item name="android:background">@drawable/bg_button</item>
@@ -33,7 +33,7 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Smart.Card" parent="">
+    <style name="SmartCard">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/bg_card</item>
@@ -41,7 +41,7 @@
         <item name="android:padding">16dp</item>
     </style>
 
-    <style name="Smart.Chip" parent="">
+    <style name="SmartChip">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginEnd">8dp</item>

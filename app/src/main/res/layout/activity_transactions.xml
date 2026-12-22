@@ -21,10 +21,10 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <TextView android:id="@+id/chipAll" style="@style/Smart.Chip" android:text="All" />
-            <TextView android:id="@+id/chipReceived" style="@style/Smart.Chip" android:text="Received" />
-            <TextView android:id="@+id/chipSent" style="@style/Smart.Chip" android:text="Sent" />
-            <TextView android:id="@+id/chipDeposits" style="@style/Smart.Chip" android:text="Deposits" />
+            <TextView android:id="@+id/chipAll" style="@style/SmartChip" android:text="All" />
+            <TextView android:id="@+id/chipReceived" style="@style/SmartChip" android:text="Received" />
+            <TextView android:id="@+id/chipSent" style="@style/SmartChip" android:text="Sent" />
+            <TextView android:id="@+id/chipDeposits" style="@style/SmartChip" android:text="Deposits" />
         </LinearLayout>
     </HorizontalScrollView>
 
@@ -35,7 +35,7 @@
         android:scrollbars="none">
 
         <LinearLayout
-            style="@style/Smart.Card"
+            style="@style/SmartCard"
             android:layout_margin="16dp">
 
             <LinearLayout
